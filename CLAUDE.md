@@ -14,6 +14,9 @@ Coding Style
 - Prefer async/await
 - Follow REST API conventions
 - Use Tailwind CSS
+- Use functional React components.
+- Follow ESLint formatting.
+- Keep functions small.
 
 Git
 
