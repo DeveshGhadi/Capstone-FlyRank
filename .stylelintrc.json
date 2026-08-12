@@ -1,0 +1,22 @@
+{
+  "extends": "stylelint-config-standard",
+  "rules": {
+    "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": [
+          "tailwind",
+          "layer",
+          "apply",
+          "config",
+          "theme",
+          "component",
+          "utilities",
+          "responsive",
+          "screen",
+          "import"
+        ]
+      }
+    ]
+  }
+}
