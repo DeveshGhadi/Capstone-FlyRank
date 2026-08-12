@@ -1,16 +1,31 @@
-# React + Vite
+# AuraFit
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Project Overview
+AuraFit is an AI-powered outfit and aesthetic generator designed to translate moods, feelings, and vibes into visual fashion inspiration and e-commerce product matches. 
 
-Currently, two official plugins are available:
+*AuraFit is currently implemented as the deployed project skeleton. AI image generation, visual analysis, product matching, and e-commerce functionality will be implemented in subsequent milestones.*
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
+* **Framework:** Next.js (App Router)
+* **Styling:** Tailwind CSS
+* **Language:** JavaScript / TypeScript
 
-## React Compiler
+## Current Features
+* Persistent top-level navigation layout across all pages.
+* Fully structured routing placeholder architecture.
+* Functional system health check page with live server-side data fetching.
+* Responsive design tested across mobile (375px) and desktop (1280px) viewports.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Routes
+* `/` — Home landing page skeleton
+* `/generate` — AI generation workflow placeholder
+* `/explore` — Aesthetic categories and community vibe exploration
+* `/products` — Mock e-commerce product catalog and filter structure
+* `/history` — User session vibe history log
+* `/health` — Live server status and data-fetching verification endpoint
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Local Setup
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   cd capstone-flyrank

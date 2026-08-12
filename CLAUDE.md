@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Claude Instructions
 
 Project Stack
@@ -39,3 +40,6 @@ Git
 7. Build mobile-first layouts.
 
 8. Write tests for reusable components.
+=======
+@AGENTS.md
+>>>>>>> ai-structured-prompt
