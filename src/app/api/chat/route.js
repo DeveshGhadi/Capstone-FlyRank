@@ -1,6 +1,7 @@
 import { convertToModelMessages, streamText } from "ai";
 
 import {
+  openRouterApiKey,
   vibeStylistGenerationSettings,
   vibeStylistModel,
   vibeStylistSystemPrompt,
@@ -19,7 +20,7 @@ export async function POST(request) {
   }
 
   try {
-    if (!process.env.OPENROUTER_API_KEY) {
+    if (!openRouterApiKey) {
       return Response.json(
         { error: "The Vibe Stylist is not configured yet." },
         { status: 503 },

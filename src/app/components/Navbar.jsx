@@ -55,7 +55,6 @@
 import Link from 'next/link';
 import {
   Home,
-  Sparkles,
   Compass,
   ShoppingBag,
   History,
@@ -73,7 +72,6 @@ export default function Navbar() {
       {/* Desktop Navigation Links - Show on sm and up */}
       <div className="hidden sm:flex gap-2 md:gap-6 text-sm font-medium text-gray-600 items-center">
         <Link href="/" className="hover:text-purple-600 transition-colors px-1">Home</Link>
-        <Link href="/generate" className="hover:text-purple-600 transition-colors px-1">Generate</Link>
         <Link href="/explore" className="hover:text-purple-600 transition-colors px-1">Explore</Link>
         <Link href="/products" className="hover:text-purple-600 transition-colors px-1">Products</Link>
         <Link href="/history" className="hover:text-purple-600 transition-colors px-1">History</Link>
@@ -84,9 +82,6 @@ export default function Navbar() {
       <div className="sm:hidden flex items-center gap-3 text-gray-600">
         <Link href="/" aria-label="Home" className="hover:text-purple-600 transition-colors">
           <Home className="w-5 h-5" />
-        </Link>
-        <Link href="/generate" aria-label="Generate" className="hover:text-purple-600 transition-colors">
-          <Sparkles className="w-5 h-5" />
         </Link>
         <Link href="/explore" aria-label="Explore" className="hover:text-purple-600 transition-colors">
           <Compass className="w-5 h-5" />

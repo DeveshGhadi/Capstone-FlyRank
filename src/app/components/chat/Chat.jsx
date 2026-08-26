@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { CheckCircle2 } from "lucide-react";
@@ -23,13 +23,39 @@ export default function Chat({
     () => new DefaultChatTransport({ api: "/api/chat" }),
   );
 
-  const { messages, sendMessage, stop, regenerate, status, error } = useChat({
+  const { messages, sendMessage, stop, regenerate, status, error, setMessages } = useChat({
     transport,
   });
   const { vibe, isVibeReady, setVibeResult } = useVibeState(initialVibe);
   const [isFinalizingVibe, setIsFinalizingVibe] = useState(false);
   const [vibeError, setVibeError] = useState(null);
+  const [isInitialized, setIsInitialized] = useState(false);
   const isLoading = status === "submitted" || status === "streaming";
+
+  // Restore messages from localStorage on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("aurafit-vibe-chat");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+        }
+      }
+    } catch (e) {
+      console.error("Failed to restore chat", e);
+    } finally {
+      setIsInitialized(true);
+    }
+  }, [setMessages]);
+
+  // Persist messages whenever they change after initialization
+  useEffect(() => {
+    if (isInitialized) {
+      localStorage.setItem("aurafit-vibe-chat", JSON.stringify(messages));
+    }
+  }, [messages, isInitialized]);
+
 
   async function prepareVibe() {
     if (isLoading || isFinalizingVibe || messages.length === 0) {

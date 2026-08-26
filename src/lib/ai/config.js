@@ -1,13 +1,15 @@
 import "server-only";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 
+export const openRouterApiKey = process.env.OPENROUTER_API_KEY;
+
 const openrouter = createOpenRouter({
-  apiKey: process.env.OPENROUTER_API_KEY,
+  apiKey: openRouterApiKey,
 });
 
-// Central model selection for the server-side AuraFit Vibe Stylist.
-export const vibeStylistModel = openrouter("openrouter/free");
-export const vibeFinalizationModel = openrouter("liquid/lfm-2.5-2.6b:free");
+// Change this model string if you choose another OpenRouter model.
+export const vibeStylistModel = openrouter("openai/gpt-oss-20b");
+export const vibeFinalizationModel = openrouter("openai/gpt-oss-20b");
 
 // Keep the stylist focused on concise, context-aware fashion discovery.
 export const vibeStylistSystemPrompt = `You are AuraFit's Vibe Stylist.
@@ -30,4 +32,9 @@ Use empty patterns only when no meaningful pattern was identified.`;
 export const vibeStylistGenerationSettings = {
   maxOutputTokens: 512,
   temperature: 0.7,
+};
+
+export const vibeFinalizationGenerationSettings = {
+  maxOutputTokens: 768,
+  temperature: 0.2,
 };

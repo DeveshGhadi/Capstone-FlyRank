@@ -1,9 +1,10 @@
 import { convertToModelMessages, generateText, Output } from "ai";
 
 import {
+  openRouterApiKey,
+  vibeFinalizationGenerationSettings,
   vibeFinalizationModel,
   vibeFinalizationSystemPrompt,
-  vibeStylistGenerationSettings,
 } from "@/lib/ai/config";
 import { vibeSchema } from "@/lib/ai/vibeSchema";
 
@@ -20,7 +21,7 @@ export async function POST(request) {
   }
 
   try {
-    if (!process.env.OPENROUTER_API_KEY) {
+    if (!openRouterApiKey) {
       return Response.json(
         { error: "The Vibe Stylist is not configured yet." },
         { status: 503 },
@@ -44,9 +45,7 @@ export async function POST(request) {
         name: "AuraFitVibe",
         description: "A validated fashion vibe for AuraFit's next stage.",
       }),
-      ...vibeStylistGenerationSettings,
-      temperature: 0.2,
-      maxOutputTokens: 768,
+      ...vibeFinalizationGenerationSettings,
     });
     const parsedVibe = vibeSchema.safeParse(result.output);
 

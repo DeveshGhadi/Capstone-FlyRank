@@ -147,12 +147,18 @@ export default function MessageList({
           messages.map((message, index) => {
             const isLast = index === messages.length - 1;
             const isLastGenerating = isLast && isLoading;
+            const text = getMessageText(message);
+
+            if (message.role === "assistant" && !text && isLastGenerating) {
+              return null;
+            }
+
             // An assistant message with no text that is not actively streaming
             // was either stopped before tokens arrived or returned empty. In
             // both cases the neutral "response stopped" label is most accurate.
             const wasInterrupted =
               message.role === "assistant" &&
-              !getMessageText(message) &&
+              !text &&
               !isLastGenerating;
             return (
               <Message
