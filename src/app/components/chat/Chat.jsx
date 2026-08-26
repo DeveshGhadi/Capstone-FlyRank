@@ -10,15 +10,21 @@ import MessageList from "./MessageList";
 import VibeSummary from "./VibeSummary";
 import useVibeState from "./useVibeState";
 
-const chatTransport = new DefaultChatTransport({ api: "/api/chat" });
 
 export default function Chat({
   placeholder = "Describe your vibe...",
   initialVibe = null,
   onVibeReady,
 }) {
+  // One transport per component instance. useState with a lazy initializer
+  // runs the factory exactly once at mount, giving each Chat its own transport
+  // without reading a ref during render (which the React Compiler forbids).
+  const [transport] = useState(
+    () => new DefaultChatTransport({ api: "/api/chat" }),
+  );
+
   const { messages, sendMessage, stop, regenerate, status, error } = useChat({
-    transport: chatTransport,
+    transport,
   });
   const { vibe, isVibeReady, setVibeResult } = useVibeState(initialVibe);
   const [isFinalizingVibe, setIsFinalizingVibe] = useState(false);
@@ -69,6 +75,7 @@ export default function Chat({
         isLoading={isLoading}
         error={error}
         onRetry={() => regenerate()}
+        onSuggestionClick={(text) => sendMessage({ text })}
       />
       <ChatInput
         isGenerating={isLoading}

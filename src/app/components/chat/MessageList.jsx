@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Sparkles } from "lucide-react";
 
 import Message, { getMessageText } from "./Message";
 import ThinkingIndicator from "./ThinkingIndicator";
@@ -13,11 +13,17 @@ export default function MessageList({
   isLoading = false,
   error,
   onRetry,
+  onSuggestionClick,
 }) {
   const scrollContainerRef = useRef(null);
   const isNearBottomRef = useRef(true);
-  const isProgrammaticScrollRef = useRef(false);
+  // Timestamp (ms) until which scroll events are considered programmatic.
+  // Using a deadline instead of a boolean flag means it self-expires:
+  // if a user scroll arrives after the deadline the handler treats it as
+  // user-initiated even if the smooth animation is still running.
+  const programmaticScrollUntilRef = useRef(0);
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
+
   const lastMessage = messages[messages.length - 1];
   const hasAssistantContent =
     lastMessage?.role === "assistant" && Boolean(getMessageText(lastMessage));
@@ -37,15 +43,15 @@ export default function MessageList({
   }
 
   function handleScroll() {
-    const nearBottom = isNearBottom();
-
-    if (isProgrammaticScrollRef.current) {
-      if (nearBottom) {
-        isProgrammaticScrollRef.current = false;
-      }
+    // Ignore scroll events that are part of a programmatic scroll animation,
+    // but only within the deadline window. Once the window expires every
+    // scroll event — including the user scrolling mid-animation — is treated
+    // as user-initiated so isNearBottomRef stays accurate.
+    if (Date.now() < programmaticScrollUntilRef.current) {
       return;
     }
 
+    const nearBottom = isNearBottom();
     isNearBottomRef.current = nearBottom;
     setShowJumpToLatest((isVisible) => {
       const shouldShow = !nearBottom;
@@ -63,11 +69,19 @@ export default function MessageList({
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    isProgrammaticScrollRef.current = !prefersReducedMotion;
+
+    // Mark scroll events as programmatic for 150 ms — long enough to cover a
+    // smooth-scroll animation start, short enough that a deliberate upscroll
+    // immediately after will be caught once the window expires.
+    if (!prefersReducedMotion) {
+      programmaticScrollUntilRef.current = Date.now() + 150;
+    }
+
     container.scrollTo({
       top: container.scrollHeight,
       behavior: prefersReducedMotion ? "auto" : "smooth",
     });
+
     isNearBottomRef.current = true;
     setShowJumpToLatest(false);
   }
@@ -79,9 +93,13 @@ export default function MessageList({
 
     const container = scrollContainerRef.current;
 
-    if (container) {
-      container.scrollTop = container.scrollHeight;
+    if (!container) {
+      return;
     }
+
+    // Instant jump (no animation) so we never need to suppress user scroll
+    // events during streaming. Smooth scroll is only used by scrollToLatest.
+    container.scrollTop = container.scrollHeight;
   }, [messages, isLoading]);
 
   return (
@@ -95,20 +113,56 @@ export default function MessageList({
         aria-busy={showThinkingIndicator}
       >
         {messages.length === 0 ? (
-          <div className="flex min-h-64 items-center justify-center text-center">
-            <p className="max-w-sm text-sm leading-6 text-gray-500">
-              Start with a mood, aesthetic, or outfit idea and shape it with your
-              Vibe Stylist.
+          <div className="flex min-h-[24rem] flex-col items-center justify-center p-4 text-center sm:p-8">
+            <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-lg">
+              <Sparkles className="h-8 w-8" aria-hidden="true" />
+            </div>
+            <h2 className="mb-3 text-2xl font-bold tracking-tight text-aura-fg">
+              AuraFit Vibe Stylist
+            </h2>
+            <p className="mb-10 max-w-md text-base leading-relaxed text-aura-muted">
+              Start with a mood, aesthetic, or outfit idea and shape it with your AI stylist. Choose a vibe below to get started.
             </p>
+            <div className="flex w-full max-w-xl flex-wrap justify-center gap-3">
+              {[
+                "Cozy fall weekend",
+                "Dark academia",
+                "Minimal summer",
+                "Y2K streetwear",
+                "Soft romantic",
+                "Casual monochrome",
+              ].map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => onSuggestionClick?.(suggestion)}
+                  className="rounded-full border border-aura-border bg-aura-surface px-5 py-2.5 text-sm font-medium text-aura-fg shadow-sm transition-all hover:scale-105 hover:border-aura-accent hover:text-aura-accent hover:shadow-md focus:outline-none focus:ring-2 focus:ring-purple-200"
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
-          messages.map((message, index) => (
-            <Message
-              key={message.id ?? `message-${index}`}
-              message={message}
-              isGenerating={isLoading}
-            />
-          ))
+          messages.map((message, index) => {
+            const isLast = index === messages.length - 1;
+            const isLastGenerating = isLast && isLoading;
+            // An assistant message with no text that is not actively streaming
+            // was either stopped before tokens arrived or returned empty. In
+            // both cases the neutral "response stopped" label is most accurate.
+            const wasInterrupted =
+              message.role === "assistant" &&
+              !getMessageText(message) &&
+              !isLastGenerating;
+            return (
+              <Message
+                key={message.id ?? `message-${index}`}
+                message={message}
+                isLastGenerating={isLastGenerating}
+                wasInterrupted={wasInterrupted}
+              />
+            );
+          })
         )}
 
         {showThinkingIndicator && <ThinkingIndicator />}

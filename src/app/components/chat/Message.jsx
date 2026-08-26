@@ -7,11 +7,28 @@ export function getMessageText(message) {
   return text || (typeof message.content === "string" ? message.content : "");
 }
 
-export default function Message({ message, isGenerating = false }) {
+export default function Message({
+  message,
+  isLastGenerating = false,
+  wasInterrupted = false,
+}) {
   const isUser = message.role === "user";
   const text = getMessageText(message);
-  const displayText =
-    text || (isUser || isGenerating ? "" : "No response was generated.");
+
+  // While the last message is actively streaming, keep the bubble empty rather
+  // than flashing an error. If the user stopped before any token arrived, show
+  // a neutral interrupted label. Only fall back to the error copy when the
+  // generation truly finished with no content.
+  let displayText = text;
+  if (!text) {
+    if (isUser || isLastGenerating) {
+      displayText = "";
+    } else if (wasInterrupted) {
+      displayText = "_(response stopped)_";
+    } else {
+      displayText = "No response was generated.";
+    }
+  }
 
   return (
     <div
