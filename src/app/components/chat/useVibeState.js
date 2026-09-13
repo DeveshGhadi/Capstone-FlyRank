@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 /**
  * @typedef {import("../../../../types/vibe").Vibe} Vibe
@@ -18,15 +18,15 @@ export default function useVibeState(initialVibe = null) {
    * Accept only an already validated structured result from a future flow.
    * @param {Vibe} nextVibe
    */
-  function setVibeResult(nextVibe) {
+  const setVibeResult = useCallback((nextVibe) => {
     setVibe(nextVibe);
     setIsVibeReady(true);
-  }
+  }, []);
 
-  function clearVibe() {
+  const clearVibe = useCallback(() => {
     setVibe(null);
     setIsVibeReady(false);
-  }
+  }, []);
 
   return { vibe, isVibeReady, setVibeResult, clearVibe };
 }

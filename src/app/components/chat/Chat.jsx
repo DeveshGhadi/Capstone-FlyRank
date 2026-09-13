@@ -6,8 +6,10 @@ import { DefaultChatTransport } from "ai";
 import { CheckCircle2 } from "lucide-react";
 
 import ChatInput from "./ChatInput";
+import ConceptPreview from "./ConceptPreview";
 import MessageList from "./MessageList";
 import VibeSummary from "./VibeSummary";
+import useImageGeneration from "./useImageGeneration";
 import useVibeState from "./useVibeState";
 
 
@@ -27,34 +29,84 @@ export default function Chat({
     transport,
   });
   const { vibe, isVibeReady, setVibeResult } = useVibeState(initialVibe);
+  const {
+    concepts,
+    isGenerating: isGeneratingConcept,
+    generationError: conceptError,
+    generateConcepts,
+    regenerateConcept,
+    clearConcepts,
+    restoreConcepts,
+  } = useImageGeneration();
   const [isFinalizingVibe, setIsFinalizingVibe] = useState(false);
   const [vibeError, setVibeError] = useState(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const isLoading = status === "submitted" || status === "streaming";
 
-  // Restore messages from localStorage on mount
+  // Restore session on mount
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("aurafit-vibe-chat");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setMessages(parsed);
+      const savedSession = localStorage.getItem("aurafit-vibe-session");
+      if (savedSession) {
+        const parsed = JSON.parse(savedSession);
+
+        if (Array.isArray(parsed.messages) && parsed.messages.length > 0) {
+          setMessages(parsed.messages);
+        }
+        if (parsed.vibe) {
+          setVibeResult(parsed.vibe);
+        }
+        if (Array.isArray(parsed.concepts) && parsed.concepts.length > 0) {
+          restoreConcepts(parsed.concepts);
+        }
+      } else {
+        // Fallback for backwards compatibility with previous persistence
+        const oldChat = localStorage.getItem("aurafit-vibe-chat");
+        if (oldChat) {
+          const parsed = JSON.parse(oldChat);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setMessages(parsed);
+          }
         }
       }
     } catch (e) {
-      console.error("Failed to restore chat", e);
+      console.error("Failed to restore vibe session", e);
     } finally {
       setIsInitialized(true);
     }
-  }, [setMessages]);
+  }, [setMessages, setVibeResult, restoreConcepts]);
 
-  // Persist messages whenever they change after initialization
+  // Persist session whenever state changes
   useEffect(() => {
     if (isInitialized) {
-      localStorage.setItem("aurafit-vibe-chat", JSON.stringify(messages));
+      try {
+        const session = {
+          messages,
+          vibe,
+          concepts
+        };
+        localStorage.setItem("aurafit-vibe-session", JSON.stringify(session));
+      } catch (e) {
+        if (e.name === "QuotaExceededError" || e.code === 22) {
+          console.error("LocalStorage quota exceeded when saving vibe session. Image sizes are too large.");
+          // Temporary strategy: Strip image data URLs to prevent total persistence failure
+          const safeConcepts = concepts.map(c => ({
+            ...c,
+            image: c.image ? { ...c.image, dataUrl: "" } : null,
+            error: c.image && c.image.dataUrl ? "Storage limits exceeded. Please regenerate this concept." : c.error
+          }));
+          const safeSession = { messages, vibe, concepts: safeConcepts };
+          try {
+            localStorage.setItem("aurafit-vibe-session", JSON.stringify(safeSession));
+          } catch (fallbackError) {
+            console.error("Failed to persist even safe session", fallbackError);
+          }
+        } else {
+          console.error("Failed to persist vibe session", e);
+        }
+      }
     }
-  }, [messages, isInitialized]);
+  }, [messages, vibe, concepts, isInitialized]);
 
 
   async function prepareVibe() {
@@ -78,6 +130,7 @@ export default function Chat({
       }
 
       setVibeResult(payload.vibe);
+      clearConcepts();
       onVibeReady?.(payload.vibe);
     } catch (error) {
       setVibeError(
@@ -149,6 +202,30 @@ export default function Chat({
         </button>
       </div>
       <VibeSummary vibe={vibe} isReady={isVibeReady} />
+      {isVibeReady && (
+        <div className="border-t border-aura-border px-4 py-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => generateConcepts(vibe)}
+            disabled={isGeneratingConcept || !vibe}
+            className="w-full rounded-lg bg-aura-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isGeneratingConcept
+              ? "Generating visual concepts..."
+              : concepts.length > 0
+                ? "Regenerate visual concepts"
+                : "Generate visual concepts"}
+          </button>
+        </div>
+      )}
+      <ConceptPreview
+        concepts={concepts}
+        isGenerating={isGeneratingConcept}
+        error={conceptError}
+        onRegenerate={
+          vibe ? (conceptId) => regenerateConcept(conceptId, vibe) : undefined
+        }
+      />
     </section>
   );
 }
