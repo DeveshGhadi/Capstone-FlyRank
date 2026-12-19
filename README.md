@@ -1,59 +1,152 @@
-# AuraFit
+# Frontend Architecture Overview
 
-## Project Overview
-AuraFit is an AI-powered outfit and aesthetic generator designed to translate moods, feelings, and vibes into visual fashion inspiration and e-commerce product matches. 
+This app is a small, route-based fashion discovery frontend centered on a persistent top navigation and a single main interactive home experience. The visible UI is intentionally simple: a brand-led navigation shell, a vibe-generation chat screen, and a handful of informational routes for exploration, products, history, and health status.
 
-*AuraFit is currently implemented as the deployed project skeleton. AI image generation, visual analysis, product matching, and e-commerce functionality will be implemented in subsequent milestones.*
+## Navigation
 
-## Tech Stack
-* **Framework:** Next.js (App Router)
-* **Styling:** Tailwind CSS
-* **Language:** JavaScript / TypeScript
+- Global layout
+  - Sticky top navigation bar sits above every page.
+  - Brand label: AuraFit, aligned left.
+  - Desktop navigation order:
+    - Home
+    - Explore
+    - Products
+    - History
+    - Health
+  - Mobile navigation uses the same order, represented by icons instead of text.
+  - Right side includes a disabled “Nice Mode” toggle on desktop and mobile.
+  - No sidebar, footer, or secondary persistent nav is present.
 
-## Current Features
-* Persistent top-level navigation layout across all pages.
-* Fully structured routing placeholder architecture.
-* Functional system health check page with live server-side data fetching.
-* Responsive design tested across mobile (375px) and desktop (1280px) viewports.
+- Route mapping
+  - / -> Home
+  - /explore -> Explore Vibes
+  - /products -> Products
+  - /history -> Your Vibes
+  - /health -> AuraFit Health
+  - /generate -> Redirects to /
 
-## Routes
-* `/` — Home landing page skeleton
-* `/generate` — AI generation workflow placeholder
-* `/explore` — Aesthetic categories and community vibe exploration
-* `/products` — Mock e-commerce product catalog and filter structure
-* `/history` — User session vibe history log
-* `/health` — Live server status and data-fetching verification endpoint
+- Screen-to-screen flow
+  - The main movement between pages is via the top navigation links.
+  - On the home screen, users can type a prompt or tap suggested vibe starters without leaving the page.
+  - The /generate route does not render a separate interface; it immediately redirects to home.
+  - The rest of the routes are standalone screens; there are no nested nav sections, modal-driven screens, or route transitions inside them.
 
-## Local Setup
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   cd capstone-flyrank
-   ```
+## /
 
-## Environment Variables
-Configure these values in Vercel before deploying:
+- Name: Home
+- Path: /
+- Purpose: Home landing screen for the AuraFit vibe styling experience.
+- Page structure:
+  - Top-level container
+    - Brand label: AuraFit
+    - Hero heading: “Wear your vibe.”
+    - Supporting text: “Turn a mood, aesthetic, or feeling into visual inspiration.”
+  - Main content panel: Chat interface
+    - Conversation area with empty-state welcome messaging
+    - Suggestion chips such as “Cozy fall weekend”, “Dark academia”, “Minimal summer”, “Y2K streetwear”, and similar options
+    - Message list area for user and assistant conversation
+    - Input area with textarea and send/stop action
+    - Status row with “Prepare vibe” action
+    - Structured result panel: “Vibe Ready” summary
+    - Visual attributes panel: “Visual Attributes”
+    - Visual concepts section: “Three visual directions”
+    - Concept cards with image placeholders/loading states and regenerate buttons
+- Screen flow:
+  - Users can start on the same page by entering text or selecting a prompt chip.
+  - After the vibe is prepared, the summary and attribute panels appear on the same screen.
+  - The user can then generate visual concepts without navigation away from the home route.
 
-* `OPENROUTER_API_KEY` - server-side OpenRouter API key. Do not prefix with `NEXT_PUBLIC_`.
-* `NEXT_PUBLIC_APP_URL` - public application URL.
-* `NEXT_PUBLIC_HEALTH_API_URL` - public health-check data endpoint.
+## /explore
 
-## FE-06 — Streaming AI Chat Interface
+- Name: Explore Vibes
+- Path: /explore
+- Purpose: Browse popular aesthetic categories and trend-inspired vibe collections.
+- Page structure:
+  - Page container
+    - Heading: “Explore Vibes”
+    - Subtitle: “Discover popular aesthetic categories and community trends.”
+    - Category grid
+      - Cozy Fall
+      - Dark Academia
+      - Y2K
+      - Minimal Streetwear
+      - Coastal Summer
+      - Old Money
+      - Each category appears as a large card with a label and an “Explore Collection →” cue
+- Screen flow:
+  - This page is a static list view; there are no nested detail routes or additional navigation actions visible in the code.
 
-This section documents the implementation of the AI-powered Vibe Stylist chat interface, which serves as the frontend for defining a user's aesthetic vision.
+## /products
 
-1. **Assignment objective**: Build a robust, real-time streaming AI chat interface using the Vercel AI SDK to help users brainstorm their fashion "vibe".
-2. **AuraFit Vibe Stylist concept**: An AI assistant that interacts conversationally to narrow down a user's mood, aesthetics, and colors before generating a final structured summary.
-3. **Architecture**: Client-side chat UI communicating with server-side Next.js App Router API routes to securely fetch AI responses.
-4. **Technologies used**: Next.js App Router, React, Tailwind CSS, Vercel AI SDK (`useChat`, `streamText`, `generateText`), OpenRouter AI SDK Provider, Zod.
-5. **API route**: `/api/chat` handles standard streaming text conversation, while `/api/vibe` produces the final structured validation.
-6. **AI configuration module**: `src/lib/ai/config.js` centralized the OpenRouter model settings and system prompts behind a `server-only` boundary.
-7. **Chat component structure**: `Chat.jsx` manages state and layout, wrapping `MessageList.jsx` (for rendering dialogue), `ChatInput.jsx` (for user entry), and `VibeSummary.jsx` (for displaying the final structured output).
-8. **Streaming behavior**: Uses true HTTP streaming to deliver the model's response token-by-token directly into the UI.
-9. **Stop behavior**: Users can interrupt generation mid-stream. The interface marks the message as interrupted, refocuses the input, and immediately allows a follow-up prompt.
-10. **Auto-scroll behavior**: Smoothly tracks incoming tokens if the user is at the bottom, stops tracking if the user manually scrolls upward, and provides a "Jump to latest" affordance.
-11. **Structured Vibe output**: Upon completion, the chat history is processed through `/api/vibe` to produce a Zod-validated structured JSON payload (aesthetic, mood, styling, colors) that serves as the handoff point for the future AuraFit image-generation pipeline.
-12. **Environment variables**: `OPENROUTER_API_KEY` is strictly a server-side secret (no `NEXT_PUBLIC_` prefix) to ensure security.
-13. **Local development setup**: See the `Local Setup` and `Environment Variables` sections above. Ensure `.env.local` contains valid API keys.
-14. **Production deployment**: Ready for 1-click Vercel deployment. Requires configuring `OPENROUTER_API_KEY` in the Vercel dashboard prior to deployment.
+- Name: Products
+- Path: /products
+- Purpose: Display a simple product catalog mockup for fashion items within the vibe ecosystem.
+- Page structure:
+  - Page header row
+    - Heading: “Products”
+    - Disabled filter button: “[ Filter ]”
+  - Product grid
+    - Card 1: Sweater, ₹1,499
+    - Card 2: Jacket, ₹2,499
+    - Each card includes a placeholder image tile, product name, and price
+- Screen flow:
+  - The page is a catalog-only view with no visible product detail route, cart flow, or functional filter behavior in the code.
 
+## /history
+
+- Name: Your Vibes
+- Path: /history
+- Purpose: Placeholder area for previously generated vibe concepts.
+- Page structure:
+  - Centered page container
+    - Heading: “Your Vibes”
+    - Subtitle: “No generated vibes yet.”
+    - Empty-state panel with dashed border and text: “Your generated AuraFit concepts will appear here.”
+- Screen flow:
+  - There are no links or interactive actions on this page; it is an empty-state screen that indicates no generated items are present.
+
+## /health
+
+- Name: AuraFit Health
+- Path: /health
+- Purpose: Display a lightweight system status page with operational metadata.
+- Page structure:
+  - Centered status card
+    - Title: “AuraFit Health”
+    - Status row with green indicator and label: “Status: Healthy”
+    - Service line: “Service: AuraFit”
+    - Environment line: “Environment: …”
+    - Timestamp line with a generated time value
+  - The page is presented as a compact monospaced status panel
+- Screen flow:
+  - This is an informational page only; there are no navigation links or actions beyond the standard top nav.
+
+## /generate
+
+- Name: Generate
+- Path: /generate
+- Purpose: Unknown from the visible UI; the route immediately redirects away from the page.
+- Page structure:
+  - No visible screen structure is rendered.
+  - The route behavior is a direct redirect to the home route.
+- Screen flow:
+  - Users arriving at /generate are sent to / immediately; no content or interaction is exposed on that route.
+
+
+## External Catalog Sync
+
+The catalog sync script is idempotent (upserts by `(source, externalId)`) and safe to run manually or on a schedule:
+
+```bash
+# Preview changes without writing to MongoDB
+npm run sync:products -- --dry-run
+
+# Sync using the configured PRODUCT_SOURCE (e.g. shopify, feed, mock)
+npm run sync:products
+
+# Sync a specific source or limit per run
+npm run sync:products -- --source shopify --limit 20
+```
+
+- **Staleness policy**: External products older than `CATALOG_STALE_DAYS` (default `7` days) are automatically excluded from `/api/match-products` and `/products`, and counted on `/health`.
+- **Embeddings**: After syncing new products, run `npm run index:product-embeddings -- --dry-run` to preview pending image embeddings before indexing.

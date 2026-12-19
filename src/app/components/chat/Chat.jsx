@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { CheckCircle2 } from "lucide-react";
@@ -8,15 +8,43 @@ import { CheckCircle2 } from "lucide-react";
 import ChatInput from "./ChatInput";
 import ConceptPreview from "./ConceptPreview";
 import MessageList from "./MessageList";
+import ProductRecommendations from "./ProductRecommendations";
 import VibeSummary from "./VibeSummary";
 import useImageGeneration from "./useImageGeneration";
 import useVibeState from "./useVibeState";
+import useVisualAttributes from "./useVisualAttributes";
+import VisualAttributes from "./VisualAttributes";
+import {
+  compactProductRecommendations,
+  readStoredSession,
+  SESSION_STORAGE_KEY,
+} from "../../../lib/products/sessionPersistence";
 
+/**
+ * Picks the dataUrl from the first concept with a successfully generated image.
+ * Returns null when no concept has a ready image.
+ * @param {import("./useImageGeneration").Concept[]} concepts
+ * @param {string|null} preferredId  UUID of the concept the user clicked
+ */
+function resolveConceptImage(concepts, preferredId) {
+  if (!Array.isArray(concepts) || concepts.length === 0) return null;
+
+  // Try the explicitly selected concept first
+  if (preferredId) {
+    const preferred = concepts.find((c) => c.id === preferredId);
+    if (preferred?.image?.dataUrl) return preferred.image.dataUrl;
+  }
+
+  // Fall back to the first concept that has an image
+  return concepts.find((c) => c.image?.dataUrl)?.image?.dataUrl ?? null;
+}
 
 export default function Chat({
   placeholder = "Describe your vibe...",
   initialVibe = null,
+  initialAttributes = null,
   onVibeReady,
+  onAttributesReady,
 }) {
   // One transport per component instance. useState with a lazy initializer
   // runs the factory exactly once at mount, giving each Chat its own transport
@@ -30,6 +58,14 @@ export default function Chat({
   });
   const { vibe, isVibeReady, setVibeResult } = useVibeState(initialVibe);
   const {
+    attributes,
+    isAnalyzing: isAnalyzingAttributes,
+    analysisError,
+    extractAttributes,
+    clearAttributes,
+    restoreAttributes,
+  } = useVisualAttributes(initialAttributes);
+  const {
     concepts,
     isGenerating: isGeneratingConcept,
     generationError: conceptError,
@@ -41,12 +77,37 @@ export default function Chat({
   const [isFinalizingVibe, setIsFinalizingVibe] = useState(false);
   const [vibeError, setVibeError] = useState(null);
   const [isInitialized, setIsInitialized] = useState(false);
+
+  // Lazy-read both products and selectedConceptId from the persisted session
+  // on first render. Subsequent updates go through the effect below.
+  const [productRecommendations, setProductRecommendations] = useState(
+    () => readStoredSession().products ?? null,
+  );
+  const [selectedConceptId, setSelectedConceptId] = useState(
+    () => readStoredSession().selectedConceptId ?? null,
+  );
+
   const isLoading = status === "submitted" || status === "streaming";
+
+  const handleProductRecommendationsChange = useCallback((results) => {
+    setProductRecommendations(compactProductRecommendations(results));
+  }, []);
+
+  /**
+   * Triggered when the user explicitly clicks "Find matching products" on a concept.
+   * Clears current recommendations so that ProductRecommendations begins a fresh fetch.
+   * Does nothing while concepts are still generating.
+   */
+  const handleFindProducts = useCallback((conceptId) => {
+    if (isGeneratingConcept) return;
+    setSelectedConceptId(conceptId);
+    setProductRecommendations(null);
+  }, [isGeneratingConcept]);
 
   // Restore session on mount
   useEffect(() => {
     try {
-      const savedSession = localStorage.getItem("aurafit-vibe-session");
+      const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
       if (savedSession) {
         const parsed = JSON.parse(savedSession);
 
@@ -56,9 +117,14 @@ export default function Chat({
         if (parsed.vibe) {
           setVibeResult(parsed.vibe);
         }
+        if (parsed.attributes) {
+          restoreAttributes(parsed.attributes);
+        }
         if (Array.isArray(parsed.concepts) && parsed.concepts.length > 0) {
           restoreConcepts(parsed.concepts);
         }
+        // selectedConceptId is already restored by the lazy useState initializer
+        // (readStoredSession().selectedConceptId). No setState call needed here.
       } else {
         // Fallback for backwards compatibility with previous persistence
         const oldChat = localStorage.getItem("aurafit-vibe-chat");
@@ -74,7 +140,7 @@ export default function Chat({
     } finally {
       setIsInitialized(true);
     }
-  }, [setMessages, setVibeResult, restoreConcepts]);
+  }, [setMessages, setVibeResult, restoreAttributes, restoreConcepts]);
 
   // Persist session whenever state changes
   useEffect(() => {
@@ -83,9 +149,12 @@ export default function Chat({
         const session = {
           messages,
           vibe,
-          concepts
+          attributes,
+          concepts,
+          products: compactProductRecommendations(productRecommendations),
+          selectedConceptId,
         };
-        localStorage.setItem("aurafit-vibe-session", JSON.stringify(session));
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
       } catch (e) {
         if (e.name === "QuotaExceededError" || e.code === 22) {
           console.error("LocalStorage quota exceeded when saving vibe session. Image sizes are too large.");
@@ -95,9 +164,16 @@ export default function Chat({
             image: c.image ? { ...c.image, dataUrl: "" } : null,
             error: c.image && c.image.dataUrl ? "Storage limits exceeded. Please regenerate this concept." : c.error
           }));
-          const safeSession = { messages, vibe, concepts: safeConcepts };
+          const safeSession = {
+            messages,
+            vibe,
+            attributes,
+            concepts: safeConcepts,
+            products: compactProductRecommendations(productRecommendations),
+            selectedConceptId,
+          };
           try {
-            localStorage.setItem("aurafit-vibe-session", JSON.stringify(safeSession));
+            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(safeSession));
           } catch (fallbackError) {
             console.error("Failed to persist even safe session", fallbackError);
           }
@@ -106,7 +182,7 @@ export default function Chat({
         }
       }
     }
-  }, [messages, vibe, concepts, isInitialized]);
+  }, [messages, vibe, attributes, concepts, productRecommendations, selectedConceptId, isInitialized]);
 
 
   async function prepareVibe() {
@@ -131,7 +207,17 @@ export default function Chat({
 
       setVibeResult(payload.vibe);
       clearConcepts();
+      clearAttributes();
+      setProductRecommendations(null);
+      setSelectedConceptId(null);
       onVibeReady?.(payload.vibe);
+
+      // Trigger Phase 3 Visual Attribute Extraction asynchronously
+      extractAttributes(payload.vibe).then((extracted) => {
+        if (extracted) {
+          onAttributesReady?.(extracted);
+        }
+      });
     } catch (error) {
       setVibeError(
         error instanceof TypeError
@@ -148,6 +234,8 @@ export default function Chat({
       className="mx-auto min-w-0 w-full max-w-3xl overflow-hidden rounded-xl border border-aura-border bg-aura-surface shadow-sm"
       data-vibe-ready={isVibeReady}
       data-vibe-present={Boolean(vibe)}
+      data-attributes-analyzing={isAnalyzingAttributes}
+      data-attributes-present={Boolean(attributes)}
     >
       <MessageList
         messages={messages}
@@ -169,6 +257,11 @@ export default function Chat({
               {vibeError}
             </p>
           )}
+          {analysisError && !vibeError && (
+            <p className="text-xs text-amber-600" role="alert">
+              Visual analysis note: {analysisError}
+            </p>
+          )}
           {isVibeReady && !vibeError && (
             <div className="flex items-start gap-2">
               <CheckCircle2
@@ -180,7 +273,9 @@ export default function Chat({
                   Vibe Ready
                 </p>
                 <p className="text-xs text-aura-muted">
-                  Ready to be converted into visual concepts.
+                  {isAnalyzingAttributes
+                    ? "Extracting visual attributes..."
+                    : "Ready to be converted into visual concepts."}
                 </p>
               </div>
             </div>
@@ -202,19 +297,32 @@ export default function Chat({
         </button>
       </div>
       <VibeSummary vibe={vibe} isReady={isVibeReady} />
+      <VisualAttributes
+        attributes={attributes}
+        isLoading={isAnalyzingAttributes}
+        error={analysisError}
+        onRetry={vibe ? () => {
+          setProductRecommendations(null);
+          extractAttributes(vibe);
+        } : undefined}
+      />
       {isVibeReady && (
         <div className="border-t border-aura-border px-4 py-4 sm:px-6">
           <button
             type="button"
-            onClick={() => generateConcepts(vibe)}
+            onClick={() => {
+              setProductRecommendations(null);
+              setSelectedConceptId(null);
+              generateConcepts(vibe);
+            }}
             disabled={isGeneratingConcept || !vibe}
-            className="w-full rounded-lg bg-aura-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-lg bg-aura-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             {isGeneratingConcept
-              ? "Generating visual concepts..."
+              ? "Generating visual inspiration..."
               : concepts.length > 0
-                ? "Regenerate visual concepts"
-                : "Generate visual concepts"}
+                ? "Regenerate visual inspiration"
+                : "Generate visual inspiration"}
           </button>
         </div>
       )}
@@ -223,9 +331,28 @@ export default function Chat({
         isGenerating={isGeneratingConcept}
         error={conceptError}
         onRegenerate={
-          vibe ? (conceptId) => regenerateConcept(conceptId, vibe) : undefined
+          vibe ? (conceptId) => {
+            // Clear matching state for this concept so the user can re-match
+            // after regeneration by clicking the button again.
+            if (selectedConceptId === conceptId) {
+              setSelectedConceptId(null);
+              setProductRecommendations(null);
+            }
+            regenerateConcept(conceptId, vibe);
+          } : undefined
         }
+        onFindProducts={attributes && !isAnalyzingAttributes ? handleFindProducts : undefined}
+        selectedConceptId={selectedConceptId}
       />
+      {!isAnalyzingAttributes && attributes && concepts.length > 0 && (
+        <ProductRecommendations
+          attributes={attributes}
+          conceptImage={resolveConceptImage(concepts, selectedConceptId)}
+          matchingTriggered={selectedConceptId !== null || productRecommendations !== null}
+          products={productRecommendations}
+          onProductsChange={handleProductRecommendationsChange}
+        />
+      )}
     </section>
   );
 }

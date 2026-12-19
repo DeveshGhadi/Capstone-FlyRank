@@ -38,16 +38,16 @@ export default function VibeSummary({ vibe, isReady = false }) {
         </span>
         <div>
           <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-aura-accent">
-            Structured result
+            Style Profile
           </p>
           <h2
             id="vibe-summary-title"
             className="text-lg font-bold text-aura-fg"
           >
-            Vibe Ready
+            Your Vibe
           </h2>
           <p className="mt-1 text-sm text-aura-muted">
-            This vibe is ready to be converted into visual concepts.
+            The core aesthetic, mood, and elements defining your personal look.
           </p>
         </div>
       </div>

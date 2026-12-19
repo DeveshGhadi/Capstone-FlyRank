@@ -38,3 +38,21 @@ export const vibeFinalizationGenerationSettings = {
   maxOutputTokens: 768,
   temperature: 0.2,
 };
+
+export const visualAnalysisModel = openrouter("openai/gpt-oss-20b");
+
+export const visualAnalysisSystemPrompt = `You are AuraFit's Visual Fashion Analyst.
+Analyze the provided structured fashion vibe and extract concise, concrete visual attributes across 6 categories:
+1. colors: Key palette colors (e.g., ["navy blue", "cream", "charcoal"]).
+2. clothing: Specific garments and clothing items (e.g., ["oversized trench coat", "pleated trousers", "ribbed knit sweater"]).
+3. patterns: Fabric patterns, weaves, or prints (e.g., ["houndstooth", "stripes", "solid"]).
+4. style: Stylistic aesthetics and tags (e.g., ["minimalist", "quiet luxury", "scandi"]).
+5. occasion: Practical wearing events and occasions (e.g., ["smart casual", "autumn brunch", "evening dinner"]).
+6. season: Climate or seasons (e.g., ["autumn", "winter", "transitional"]).
+
+Ensure every category contains relevant, non-empty descriptors as string arrays. Return only the structured attributes.`;
+
+export const visualAnalysisGenerationSettings = {
+  maxOutputTokens: 768,
+  temperature: 0.2,
+};

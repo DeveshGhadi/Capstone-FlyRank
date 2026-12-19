@@ -1,0 +1,30 @@
+[
+  {
+    "id": "feed-demo-001",
+    "title": "[Feed Demo] Relaxed Linen Blend Kurta",
+    "brand": "Demo Ethnic",
+    "price": "1499.00 INR",
+    "image_link": "https://placehold.co/600x800/eeeeee/222222?text=Demo+Linen+Kurta",
+    "link": "https://example.com/demo-feed/products/demo-kurta",
+    "availability": "in_stock",
+    "product_type": "ethnic wear",
+    "clothing_type": "tops",
+    "color": "white",
+    "pattern": "solid",
+    "description": "breathable summer relaxed ethnic wear"
+  },
+  {
+    "id": "feed-demo-002",
+    "title": "[Feed Demo] Tailored Chino Trousers",
+    "brand": "Demo Studio",
+    "price": "2199.00 INR",
+    "image_link": "https://placehold.co/600x800/333333/ffffff?text=Demo+Chino+Trousers",
+    "link": "https://example.com/demo-feed/products/demo-chinos",
+    "availability": "in_stock",
+    "product_type": "trousers",
+    "clothing_type": "bottoms",
+    "color": "navy",
+    "pattern": "solid",
+    "description": "smart casual commute workwear"
+  }
+]

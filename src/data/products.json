@@ -1,0 +1,752 @@
+[
+  {
+    "name": "Chunky Knit Oversized Sweater",
+    "category": "sweaters",
+    "brand": "Aura Basics",
+    "price": 65,
+    "colors": [
+      "cream",
+      "beige",
+      "olive"
+    ],
+    "patterns": [
+      "solid",
+      "cable-knit"
+    ],
+    "clothingType": "outerwear",
+    "styleTags": [
+      "cozy fall",
+      "minimalist",
+      "casual"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Chunky%20Knit%20Oversized%20Sweater",
+    "productUrl": "https://example.com/products/chunky-knit-oversized-sweater"
+  },
+  {
+    "name": "Corduroy Wide Leg Trousers",
+    "category": "trousers",
+    "brand": "Urban Threads",
+    "price": 55,
+    "colors": [
+      "rust",
+      "brown",
+      "black"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "bottoms",
+    "styleTags": [
+      "cozy fall",
+      "vintage",
+      "dark academia"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Corduroy%20Wide%20Leg%20Trousers",
+    "productUrl": "https://example.com/products/corduroy-wide-leg-trousers"
+  },
+  {
+    "name": "Plaid Wool Blend Jacket",
+    "category": "jackets",
+    "brand": "Nordic Style",
+    "price": 110,
+    "colors": [
+      "brown",
+      "beige",
+      "navy"
+    ],
+    "patterns": [
+      "plaid"
+    ],
+    "clothingType": "outerwear",
+    "styleTags": [
+      "cozy fall",
+      "cabincore",
+      "classic"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Plaid%20Wool%20Blend%20Jacket",
+    "productUrl": "https://example.com/products/plaid-wool-blend-jacket"
+  },
+  {
+    "name": "Ribbed Turtleneck Top",
+    "category": "tops",
+    "brand": "Essential Wear",
+    "price": 35,
+    "colors": [
+      "black",
+      "burgundy",
+      "mustard"
+    ],
+    "patterns": [
+      "solid",
+      "ribbed"
+    ],
+    "clothingType": "tops",
+    "styleTags": [
+      "cozy fall",
+      "dark academia",
+      "layering"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Ribbed%20Turtleneck%20Top",
+    "productUrl": "https://example.com/products/ribbed-turtleneck-top"
+  },
+  {
+    "name": "Faux Suede Ankle Boots",
+    "category": "accessories",
+    "brand": "Step Forward",
+    "price": 85,
+    "colors": [
+      "tan",
+      "brown",
+      "black"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "shoes",
+    "styleTags": [
+      "cozy fall",
+      "casual"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Faux%20Suede%20Ankle%20Boots",
+    "productUrl": "https://example.com/products/faux-suede-ankle-boots"
+  },
+  {
+    "name": "Tweed Blazer",
+    "category": "jackets",
+    "brand": "Oxford Heritage",
+    "price": 130,
+    "colors": [
+      "charcoal",
+      "brown",
+      "navy"
+    ],
+    "patterns": [
+      "tweed",
+      "herringbone"
+    ],
+    "clothingType": "outerwear",
+    "styleTags": [
+      "dark academia",
+      "vintage",
+      "formal"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Tweed%20Blazer",
+    "productUrl": "https://example.com/products/tweed-blazer"
+  },
+  {
+    "name": "Pleated Midi Skirt",
+    "category": "skirts",
+    "brand": "Classic Cuts",
+    "price": 48,
+    "colors": [
+      "black",
+      "grey",
+      "navy"
+    ],
+    "patterns": [
+      "solid",
+      "pleated"
+    ],
+    "clothingType": "bottoms",
+    "styleTags": [
+      "dark academia",
+      "preppy",
+      "classic"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Pleated%20Midi%20Skirt",
+    "productUrl": "https://example.com/products/pleated-midi-skirt"
+  },
+  {
+    "name": "Crisp Oxford Button-Down Shirt",
+    "category": "shirts",
+    "brand": "Aura Basics",
+    "price": 45,
+    "colors": [
+      "white",
+      "light blue"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "tops",
+    "styleTags": [
+      "dark academia",
+      "minimalist",
+      "preppy"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Crisp%20Oxford%20Button-Down%20Shirt",
+    "productUrl": "https://example.com/products/crisp-oxford-button-down-shirt"
+  },
+  {
+    "name": "Argyle V-Neck Sweater Vest",
+    "category": "sweaters",
+    "brand": "Vintage Supply",
+    "price": 40,
+    "colors": [
+      "navy",
+      "green",
+      "burgundy"
+    ],
+    "patterns": [
+      "argyle"
+    ],
+    "clothingType": "tops",
+    "styleTags": [
+      "dark academia",
+      "preppy",
+      "vintage"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Argyle%20V-Neck%20Sweater%20Vest",
+    "productUrl": "https://example.com/products/argyle-v-neck-sweater-vest"
+  },
+  {
+    "name": "Tailored Wool Trousers",
+    "category": "trousers",
+    "brand": "Oxford Heritage",
+    "price": 85,
+    "colors": [
+      "charcoal",
+      "black",
+      "dark brown"
+    ],
+    "patterns": [
+      "solid",
+      "pinstripe"
+    ],
+    "clothingType": "bottoms",
+    "styleTags": [
+      "dark academia",
+      "formal",
+      "minimalist"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Tailored%20Wool%20Trousers",
+    "productUrl": "https://example.com/products/tailored-wool-trousers"
+  },
+  {
+    "name": "Leather Satchel Bag",
+    "category": "accessories",
+    "brand": "Heritage Leather Co",
+    "price": 150,
+    "colors": [
+      "brown",
+      "black"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "bags",
+    "styleTags": [
+      "dark academia",
+      "vintage",
+      "classic"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Leather%20Satchel%20Bag",
+    "productUrl": "https://example.com/products/leather-satchel-bag"
+  },
+  {
+    "name": "Linen Button-Up Shirt",
+    "category": "shirts",
+    "brand": "Breeze Linen",
+    "price": 55,
+    "colors": [
+      "white",
+      "beige",
+      "light blue"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "tops",
+    "styleTags": [
+      "minimal summer",
+      "casual",
+      "resort"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Linen%20Button-Up%20Shirt",
+    "productUrl": "https://example.com/products/linen-button-up-shirt"
+  },
+  {
+    "name": "Flowy Maxi Dress",
+    "category": "dresses",
+    "brand": "Summer Days",
+    "price": 75,
+    "colors": [
+      "white",
+      "sage green",
+      "dusty rose"
+    ],
+    "patterns": [
+      "solid",
+      "subtle floral"
+    ],
+    "clothingType": "dresses",
+    "styleTags": [
+      "minimal summer",
+      "soft romantic",
+      "casual"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Flowy%20Maxi%20Dress",
+    "productUrl": "https://example.com/products/flowy-maxi-dress"
+  },
+  {
+    "name": "High-Waisted Linen Shorts",
+    "category": "trousers",
+    "brand": "Breeze Linen",
+    "price": 45,
+    "colors": [
+      "beige",
+      "white",
+      "black"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "bottoms",
+    "styleTags": [
+      "minimal summer",
+      "casual"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=High-Waisted%20Linen%20Shorts",
+    "productUrl": "https://example.com/products/high-waisted-linen-shorts"
+  },
+  {
+    "name": "Basic Cotton Ribbed Tank Top",
+    "category": "t-shirts",
+    "brand": "Aura Basics",
+    "price": 18,
+    "colors": [
+      "white",
+      "black",
+      "grey",
+      "nude"
+    ],
+    "patterns": [
+      "solid",
+      "ribbed"
+    ],
+    "clothingType": "tops",
+    "styleTags": [
+      "minimal summer",
+      "casual monochrome",
+      "layering"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Basic%20Cotton%20Ribbed%20Tank%20Top",
+    "productUrl": "https://example.com/products/basic-cotton-ribbed-tank-top"
+  },
+  {
+    "name": "Woven Straw Tote Bag",
+    "category": "accessories",
+    "brand": "Resort Wear",
+    "price": 40,
+    "colors": [
+      "natural",
+      "tan"
+    ],
+    "patterns": [
+      "woven"
+    ],
+    "clothingType": "bags",
+    "styleTags": [
+      "minimal summer",
+      "boho"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Woven%20Straw%20Tote%20Bag",
+    "productUrl": "https://example.com/products/woven-straw-tote-bag"
+  },
+  {
+    "name": "Low-Rise Baggy Cargo Jeans",
+    "category": "jeans",
+    "brand": "Street Retro",
+    "price": 68,
+    "colors": [
+      "light wash",
+      "mid wash",
+      "grey"
+    ],
+    "patterns": [
+      "solid",
+      "distressed"
+    ],
+    "clothingType": "bottoms",
+    "styleTags": [
+      "Y2K streetwear",
+      "casual",
+      "edgy"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Low-Rise%20Baggy%20Cargo%20Jeans",
+    "productUrl": "https://example.com/products/low-rise-baggy-cargo-jeans"
+  },
+  {
+    "name": "Graphic Zip-Up Hoodie",
+    "category": "hoodies",
+    "brand": "Neon Nights",
+    "price": 70,
+    "colors": [
+      "black",
+      "red",
+      "white"
+    ],
+    "patterns": [
+      "graphic print",
+      "logo"
+    ],
+    "clothingType": "outerwear",
+    "styleTags": [
+      "Y2K streetwear",
+      "casual",
+      "grunge"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Graphic%20Zip-Up%20Hoodie",
+    "productUrl": "https://example.com/products/graphic-zip-up-hoodie"
+  },
+  {
+    "name": "Cropped Baby Tee",
+    "category": "t-shirts",
+    "brand": "Street Retro",
+    "price": 25,
+    "colors": [
+      "white",
+      "pink",
+      "light blue"
+    ],
+    "patterns": [
+      "graphic print",
+      "rhinestone"
+    ],
+    "clothingType": "tops",
+    "styleTags": [
+      "Y2K streetwear",
+      "soft romantic"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Cropped%20Baby%20Tee",
+    "productUrl": "https://example.com/products/cropped-baby-tee"
+  },
+  {
+    "name": "Chunky Platform Sneakers",
+    "category": "accessories",
+    "brand": "Elevate Shoes",
+    "price": 95,
+    "colors": [
+      "white",
+      "black/white"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "shoes",
+    "styleTags": [
+      "Y2K streetwear",
+      "casual"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Chunky%20Platform%20Sneakers",
+    "productUrl": "https://example.com/products/chunky-platform-sneakers"
+  },
+  {
+    "name": "Nylon Baguette Bag",
+    "category": "accessories",
+    "brand": "Neon Nights",
+    "price": 35,
+    "colors": [
+      "black",
+      "silver",
+      "hot pink"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "bags",
+    "styleTags": [
+      "Y2K streetwear",
+      "minimalist"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Nylon%20Baguette%20Bag",
+    "productUrl": "https://example.com/products/nylon-baguette-bag"
+  },
+  {
+    "name": "Oversized Denim Jacket",
+    "category": "jackets",
+    "brand": "Street Retro",
+    "price": 80,
+    "colors": [
+      "light wash",
+      "black"
+    ],
+    "patterns": [
+      "solid",
+      "distressed"
+    ],
+    "clothingType": "outerwear",
+    "styleTags": [
+      "Y2K streetwear",
+      "casual monochrome"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Oversized%20Denim%20Jacket",
+    "productUrl": "https://example.com/products/oversized-denim-jacket"
+  },
+  {
+    "name": "Floral Chiffon Midi Dress",
+    "category": "dresses",
+    "brand": "Blossom & Vine",
+    "price": 88,
+    "colors": [
+      "blush pink",
+      "lavender",
+      "sage"
+    ],
+    "patterns": [
+      "floral"
+    ],
+    "clothingType": "dresses",
+    "styleTags": [
+      "soft romantic",
+      "feminine",
+      "spring"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Floral%20Chiffon%20Midi%20Dress",
+    "productUrl": "https://example.com/products/floral-chiffon-midi-dress"
+  },
+  {
+    "name": "Ruffled Milkmaid Top",
+    "category": "tops",
+    "brand": "Blossom & Vine",
+    "price": 42,
+    "colors": [
+      "white",
+      "cream",
+      "baby blue"
+    ],
+    "patterns": [
+      "solid",
+      "lace trim"
+    ],
+    "clothingType": "tops",
+    "styleTags": [
+      "soft romantic",
+      "cottagecore",
+      "vintage"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Ruffled%20Milkmaid%20Top",
+    "productUrl": "https://example.com/products/ruffled-milkmaid-top"
+  },
+  {
+    "name": "Satin Midi Slip Skirt",
+    "category": "skirts",
+    "brand": "Elegance",
+    "price": 50,
+    "colors": [
+      "champagne",
+      "black",
+      "emerald"
+    ],
+    "patterns": [
+      "solid",
+      "satin finish"
+    ],
+    "clothingType": "bottoms",
+    "styleTags": [
+      "soft romantic",
+      "minimalist",
+      "evening"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Satin%20Midi%20Slip%20Skirt",
+    "productUrl": "https://example.com/products/satin-midi-slip-skirt"
+  },
+  {
+    "name": "Pointelle Knit Cardigan",
+    "category": "sweaters",
+    "brand": "Cozy Knits",
+    "price": 60,
+    "colors": [
+      "cream",
+      "lilac",
+      "soft pink"
+    ],
+    "patterns": [
+      "pointelle",
+      "knit"
+    ],
+    "clothingType": "outerwear",
+    "styleTags": [
+      "soft romantic",
+      "cozy fall",
+      "vintage"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Pointelle%20Knit%20Cardigan",
+    "productUrl": "https://example.com/products/pointelle-knit-cardigan"
+  },
+  {
+    "name": "Pearl Drop Earrings",
+    "category": "accessories",
+    "brand": "Fine Adornments",
+    "price": 28,
+    "colors": [
+      "gold/pearl",
+      "silver/pearl"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "jewelry",
+    "styleTags": [
+      "soft romantic",
+      "classic",
+      "dark academia"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Pearl%20Drop%20Earrings",
+    "productUrl": "https://example.com/products/pearl-drop-earrings"
+  },
+  {
+    "name": "Heavyweight Cotton Oversized T-Shirt",
+    "category": "t-shirts",
+    "brand": "Aura Basics",
+    "price": 30,
+    "colors": [
+      "black",
+      "white",
+      "heather grey"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "tops",
+    "styleTags": [
+      "casual monochrome",
+      "minimalist",
+      "streetwear"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Heavyweight%20Cotton%20Oversized%20T-Shirt",
+    "productUrl": "https://example.com/products/heavyweight-cotton-oversized-t-shirt"
+  },
+  {
+    "name": "Fleece Lined Sweatpants",
+    "category": "trousers",
+    "brand": "Aura Basics",
+    "price": 45,
+    "colors": [
+      "black",
+      "heather grey",
+      "navy"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "bottoms",
+    "styleTags": [
+      "casual monochrome",
+      "cozy fall",
+      "loungewear"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Fleece%20Lined%20Sweatpants",
+    "productUrl": "https://example.com/products/fleece-lined-sweatpants"
+  },
+  {
+    "name": "Minimalist Zip Hooded Sweatshirt",
+    "category": "hoodies",
+    "brand": "Aura Basics",
+    "price": 60,
+    "colors": [
+      "black",
+      "heather grey",
+      "white"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "outerwear",
+    "styleTags": [
+      "casual monochrome",
+      "minimalist",
+      "loungewear"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Minimalist%20Zip%20Hooded%20Sweatshirt",
+    "productUrl": "https://example.com/products/minimalist-zip-hooded-sweatshirt"
+  },
+  {
+    "name": "Structured Trench Coat",
+    "category": "jackets",
+    "brand": "City Lines",
+    "price": 140,
+    "colors": [
+      "beige",
+      "black",
+      "olive"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "outerwear",
+    "styleTags": [
+      "casual monochrome",
+      "classic",
+      "minimal summer"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Structured%20Trench%20Coat",
+    "productUrl": "https://example.com/products/structured-trench-coat"
+  },
+  {
+    "name": "Straight Leg Black Denim Jeans",
+    "category": "jeans",
+    "brand": "Urban Threads",
+    "price": 65,
+    "colors": [
+      "black",
+      "faded black"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "bottoms",
+    "styleTags": [
+      "casual monochrome",
+      "minimalist",
+      "Y2K streetwear"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Straight%20Leg%20Black%20Denim%20Jeans",
+    "productUrl": "https://example.com/products/straight-leg-black-denim-jeans"
+  },
+  {
+    "name": "Classic Canvas Low-Top Sneakers",
+    "category": "accessories",
+    "brand": "Step Forward",
+    "price": 55,
+    "colors": [
+      "white",
+      "black",
+      "black/white"
+    ],
+    "patterns": [
+      "solid"
+    ],
+    "clothingType": "shoes",
+    "styleTags": [
+      "casual monochrome",
+      "minimal summer",
+      "classic"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Classic%20Canvas%20Low-Top%20Sneakers",
+    "productUrl": "https://example.com/products/classic-canvas-low-top-sneakers"
+  },
+  {
+    "name": "Matte Claw Hair Clip Set",
+    "category": "accessories",
+    "brand": "Aura Basics",
+    "price": 15,
+    "colors": [
+      "black",
+      "beige",
+      "tortoiseshell"
+    ],
+    "patterns": [
+      "solid",
+      "matte"
+    ],
+    "clothingType": "hair accessories",
+    "styleTags": [
+      "casual monochrome",
+      "minimalist",
+      "soft romantic"
+    ],
+    "image": "https://placehold.co/600x800/f4f4f4/333333?text=Matte%20Claw%20Hair%20Clip%20Set",
+    "productUrl": "https://example.com/products/matte-claw-hair-clip-set"
+  }
+]
