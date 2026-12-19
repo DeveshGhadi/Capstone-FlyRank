@@ -29,7 +29,7 @@ export const ProductSchema = z.object({
   embeddingSourceUrl: z.string().url().optional(),
   embeddingSourceHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   embeddingIndexedAt: z.date().optional(),
-  imageStatus: z.enum(['valid', 'broken', 'unsupported_host', 'missing_image', 'terms_restricted']).optional(),
+  imageStatus: z.enum(['valid', 'broken', 'unsupported_host', 'missing_image', 'terms_restricted', 'retryable_error', 'provider_error']).optional(),
   imageFailureReason: z.string().max(512).nullable().optional(),
   createdAt: z.date().optional(),
   updatedAt: z.date().optional(),
@@ -62,7 +62,7 @@ export const ProductImageEmbeddingSchema = z.object({
   embeddingSourceUrl: z.string().url(),
   embeddingSourceHash: z.string().regex(/^[a-f0-9]{64}$/),
   embeddingIndexedAt: z.date(),
-  imageStatus: z.enum(['valid', 'broken', 'unsupported_host', 'missing_image', 'terms_restricted']).default('valid').optional(),
+  imageStatus: z.enum(['valid', 'broken', 'unsupported_host', 'missing_image', 'terms_restricted', 'retryable_error', 'provider_error']).default('valid').optional(),
   imageFailureReason: z.string().max(512).nullable().optional(),
 }).refine(
   (embeddingData) => embeddingData.imageEmbedding.length === embeddingData.embeddingDimensions,

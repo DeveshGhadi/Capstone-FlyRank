@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import { ProviderError } from "../products/errors.js";
 
 export const PRODUCT_IMAGE_EMBEDDING_MODEL = process.env.OPENROUTER_EMBEDDING_MODEL;
 export const PRODUCT_IMAGE_EMBEDDING_VERSION = "2";
@@ -21,6 +22,58 @@ const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 16_000_000;
 const NORMALIZED_IMAGE_SIZE = 1024;
 
+function createEmbeddingError(message, { stage, status, retryable = false } = {}) {
+  const error = new Error(message);
+  error.stage = stage;
+  error.status = status;
+  error.retryable = retryable;
+  return error;
+}
+
+export function getProductImageFailureStatus(error) {
+  if (error?.stage === "image" && !error.retryable) return "broken";
+  if (error?.stage === "provider" && !error.retryable) return "provider_error";
+  return "retryable_error";
+}
+
+export function isRetryableProductImageFailure(product) {
+  if (product?.imageStatus === "retryable_error" || product?.imageStatus === "provider_error") {
+    return true;
+  }
+
+  if (product?.imageStatus !== "broken" || typeof product.imageFailureReason !== "string") {
+    return false;
+  }
+
+  return /OpenRouter embedding (?:provider is temporarily unavailable|rate limit reached|request failed with HTTP (?:404|408|429|5\d\d))|OpenRouter returned (?:an invalid embedding response|an embedding with an unexpected shape)/i
+    .test(product.imageFailureReason);
+}
+
+async function getSanitizedOpenRouterError(response) {
+  let payload;
+  try {
+    payload = JSON.parse(await response.text());
+  } catch {
+    return `OpenRouter embedding request failed with HTTP ${response.status}.`;
+  }
+
+  const providerError = payload?.error;
+  const safeDetails = {};
+  if (typeof providerError?.code === "string" || typeof providerError?.code === "number") {
+    safeDetails.code = providerError.code;
+  }
+  if (typeof providerError?.message === "string") {
+    safeDetails.message = ProviderError.sanitize(providerError.message)
+      .replace(/data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=]+/gi, "[IMAGE DATA REDACTED]");
+  }
+  const providerName = providerError?.metadata?.provider_name;
+  if (typeof providerName === "string") safeDetails.provider = ProviderError.sanitize(providerName);
+
+  const sanitizedDetails = JSON.stringify(safeDetails);
+  const safeResponse = sanitizedDetails === "{}" ? "" : `: ${sanitizedDetails}`;
+  return `OpenRouter embedding request failed with HTTP ${response.status}${safeResponse}`;
+}
+
 export function hasCurrentProductImageEmbedding(product) {
   return (
     product?.embeddingModel === PRODUCT_IMAGE_EMBEDDING_MODEL &&
@@ -37,18 +90,18 @@ export function hasCurrentProductImageEmbedding(product) {
 
 function validateProductImageUrl(imageUrl) {
   if (typeof imageUrl !== "string" || imageUrl.length > 2048) {
-    throw new Error("Product image URL is missing or invalid.");
+    throw createEmbeddingError("Product image URL is missing or invalid.", { stage: "image" });
   }
 
   let parsedUrl;
   try {
     parsedUrl = new URL(imageUrl);
   } catch {
-    throw new Error("Product image URL is invalid.");
+    throw createEmbeddingError("Product image URL is invalid.", { stage: "image" });
   }
 
   if (!isAllowedImageHost(imageUrl)) {
-    throw new Error("Product image URL must use an allowed public HTTPS host.");
+    throw createEmbeddingError("Product image URL must use an allowed public HTTPS host.", { stage: "image" });
   }
 
   return parsedUrl;
@@ -115,21 +168,34 @@ async function loadProductImage(imageSource) {
   if (dataUrlBuffer) return dataUrlBuffer;
 
   const parsedUrl = validateProductImageUrl(imageSource);
-  const response = await fetch(parsedUrl, {
-    redirect: "manual",
-    signal: AbortSignal.timeout(20_000),
-  });
+  let response;
+  try {
+    response = await fetch(parsedUrl, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch {
+    throw createEmbeddingError("Product image download failed due to a network error or timeout.", {
+      stage: "image",
+      retryable: true,
+    });
+  }
 
   if (response.status >= 300 && response.status < 400) {
-    throw new Error("Product image redirects are not supported.");
+    throw createEmbeddingError("Product image redirects are not supported.", { stage: "image" });
   }
   if (!response.ok) {
-    throw new Error(`Product image download failed with HTTP ${response.status}.`);
+    const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
+    throw createEmbeddingError(`Product image download failed with HTTP ${response.status}.`, {
+      stage: "image",
+      status: response.status,
+      retryable,
+    });
   }
 
   const contentType = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
   if (!contentType?.startsWith("image/")) {
-    throw new Error("Product image URL did not return an image.");
+    throw createEmbeddingError("Product image URL did not return an image.", { stage: "image" });
   }
 
   return readLimitedResponse(response);
@@ -137,18 +203,25 @@ async function loadProductImage(imageSource) {
 
 export async function normalizeProductImage(imageSource) {
   const sourceBuffer = await loadProductImage(imageSource);
-  const normalizedBuffer = await sharp(sourceBuffer, {
-    limitInputPixels: MAX_IMAGE_PIXELS,
-  })
-    .rotate()
-    .resize({
-      width: NORMALIZED_IMAGE_SIZE,
-      height: NORMALIZED_IMAGE_SIZE,
-      fit: "inside",
-      withoutEnlargement: true,
+  let normalizedBuffer;
+  try {
+    normalizedBuffer = await sharp(sourceBuffer, {
+      limitInputPixels: MAX_IMAGE_PIXELS,
     })
-    .jpeg({ quality: 85, mozjpeg: true })
-    .toBuffer();
+      .rotate()
+      .resize({
+        width: NORMALIZED_IMAGE_SIZE,
+        height: NORMALIZED_IMAGE_SIZE,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .jpeg({ quality: 85, mozjpeg: true })
+      .toBuffer();
+  } catch {
+    throw createEmbeddingError("Product image could not be decoded or normalized.", {
+      stage: "image",
+    });
+  }
 
   return {
     buffer: normalizedBuffer,
@@ -164,45 +237,52 @@ export async function createProductImageEmbedding(imageUrl) {
 
   const { buffer, sourceHash } = await normalizeProductImage(imageUrl);
   const imageDataUrl = `data:image/jpeg;base64,${buffer.toString("base64")}`;
-  const response = await fetch(OPENROUTER_EMBEDDINGS_ENDPOINT, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: PRODUCT_IMAGE_EMBEDDING_MODEL,
-      encoding_format: "float",
-      input: [{
-        content: [{
-          type: "image_url",
-          image_url: { url: imageDataUrl },
+  let response;
+  try {
+    response = await fetch(OPENROUTER_EMBEDDINGS_ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: PRODUCT_IMAGE_EMBEDDING_MODEL,
+        encoding_format: "float",
+        input: [{
+          content: [{
+            type: "image_url",
+            image_url: { url: imageDataUrl },
+          }],
         }],
-      }],
-    }),
-    signal: AbortSignal.timeout(60_000),
-  });
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch {
+    throw createEmbeddingError("OpenRouter embedding request timed out or failed at the network layer.", {
+      stage: "provider",
+      retryable: true,
+    });
+  }
 
   if (!response.ok) {
-    if (response.status === 429) {
-      const rateLimitError = new Error("OpenRouter embedding rate limit reached (HTTP 429).");
-      rateLimitError.status = 429;
-      rateLimitError.retryAfter = response.headers.get("retry-after");
-      throw rateLimitError;
-    }
-    if (response.status >= 500) {
-      const providerError = new Error(`OpenRouter embedding provider is temporarily unavailable (HTTP ${response.status}).`);
-      providerError.status = response.status;
-      throw providerError;
-    }
-    throw new Error(`OpenRouter embedding request failed with HTTP ${response.status}.`);
+    const safeMessage = await getSanitizedOpenRouterError(response);
+    const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
+    const providerError = createEmbeddingError(safeMessage, {
+      stage: "provider",
+      status: response.status,
+      retryable,
+    });
+    if (response.status === 429) providerError.retryAfter = response.headers.get("retry-after");
+    throw providerError;
   }
 
   let payload;
   try {
     payload = await response.json();
   } catch {
-    throw new Error("OpenRouter returned an invalid embedding response.");
+    throw createEmbeddingError("OpenRouter returned an invalid embedding response.", {
+      stage: "provider",
+    });
   }
 
   const embedding = payload?.data?.[0]?.embedding;
@@ -212,7 +292,9 @@ export async function createProductImageEmbedding(imageUrl) {
     embedding.length !== PRODUCT_IMAGE_EMBEDDING_DIMENSIONS ||
     !embedding.every((value) => typeof value === "number" && Number.isFinite(value))
   ) {
-    throw new Error("OpenRouter returned an embedding with an unexpected shape.");
+    throw createEmbeddingError("OpenRouter returned an embedding with an unexpected shape.", {
+      stage: "provider",
+    });
   }
 
   return { embedding, sourceHash };

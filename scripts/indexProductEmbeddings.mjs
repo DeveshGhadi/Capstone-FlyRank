@@ -106,7 +106,9 @@ const {
   PRODUCT_IMAGE_EMBEDDING_MODEL,
   PRODUCT_IMAGE_EMBEDDING_VERSION,
   createProductImageEmbedding,
+  getProductImageFailureStatus,
   hasCurrentProductImageEmbedding,
+  isRetryableProductImageFailure,
   fetchOpenRouterQuota,
 } = embeddingModule;
 
@@ -168,7 +170,7 @@ async function indexProducts() {
   for (const product of inScopeProducts) {
     if (hasCurrentProductImageEmbedding(product)) {
       validIndexed.push(product);
-    } else if (!force && product.imageStatus && product.imageStatus !== "valid") {
+    } else if (!force && product.imageStatus && product.imageStatus !== "valid" && !isRetryableProductImageFailure(product)) {
       permanentlyBroken.push(product);
     } else {
       needingEmbedding.push(product);
@@ -226,7 +228,7 @@ async function indexProducts() {
 
   for (const [index, product] of selectedProducts.entries()) {
     const prefix = `[${index + 1}/${selectedProducts.length}] [${product.source || "seed"}] ${product.name}`;
-    let rateLimited = false;
+    let stopAfterProviderError = false;
 
     // Check 1: Missing image URL
     if (!product.image || typeof product.image !== "string" || !product.image.trim()) {
@@ -255,7 +257,7 @@ async function indexProducts() {
     // Check 3: Allowed CDN host enforcement
     if (!isAllowedImageHost(product.image, allowedHosts)) {
       let host = "unknown";
-      try { host = new URL(product.image).hostname; } catch {}
+      try { host = new URL(product.image).hostname; } catch { }
       console.log(`${prefix}: skipped (host '${host}' not on image allowlist). Retaining attribute match.`);
       await Product.saveImageStatus(product._id, {
         imageStatus: "unsupported_host",
@@ -309,8 +311,15 @@ async function indexProducts() {
       console.log(`${prefix}: indexed and verified (${embedding.length} dimensions).`);
     } catch (error) {
       totals.failed += 1;
-      rateLimited = error instanceof Error && error.status === 429;
+      const rateLimited = error instanceof Error && error.status === 429;
+      stopAfterProviderError = error instanceof Error && error.stage === "provider";
       const safeMessage = ProviderError.sanitize(error instanceof Error ? error.message : "Unknown error");
+      const imageStatus = getProductImageFailureStatus(error);
+
+      await Product.saveImageStatus(product._id, {
+        imageStatus,
+        imageFailureReason: safeMessage,
+      });
 
       if (rateLimited) {
         const resumeHint = typeof error.retryAfter === "string"
@@ -318,17 +327,12 @@ async function indexProducts() {
           : " Wait for the OpenRouter free-tier rate-limit window to reset before resuming.";
         console.error(`${prefix}: ${safeMessage} Stopping immediately.${resumeHint}`);
       } else {
-        // Mark permanently broken to avoid retrying on every run
-        await Product.saveImageStatus(product._id, {
-          imageStatus: "broken",
-          imageFailureReason: safeMessage,
-        });
-        console.error(`${prefix}: failed (${safeMessage}). Marked as broken; remains matchable by attributes.`);
+        console.error(`${prefix}: failed (${safeMessage}). Marked ${imageStatus}; remains matchable by attributes.`);
       }
     }
 
     totals.remaining = needingEmbedding.length - index - 1;
-    if (rateLimited) break;
+    if (stopAfterProviderError) break;
 
     if (index < selectedProducts.length - 1) {
       await new Promise((resolve) => setTimeout(resolve, embeddingDelayMs));
