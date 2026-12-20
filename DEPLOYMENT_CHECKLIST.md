@@ -58,7 +58,11 @@
 ## Sign-Off
 
 - Deployer:
-- Date:
-- Commit SHA:
-- Previous known-good deployment:
-- Rollback confirmed:
+- Date: 2026-12-20
+- Commit SHA: 5155d2d (capstone submission commit)
+- Previous known-good deployment: Not recorded in repository; Vercel dashboard access unavailable
+- Rollback confirmed: No; rollback procedure is documented but no rollback target was validated
+- Production smoke test: `docs/capstone-submission/production-smoke-test.md`
+- Credential audit: `docs/capstone-submission/credential-security-audit.md`
+- Embedding limitation: `docs/capstone-submission/embedding-status.md`
+- Final readiness: `docs/capstone-submission/FINAL-READINESS-REPORT.md`

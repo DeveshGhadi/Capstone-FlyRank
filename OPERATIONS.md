@@ -109,3 +109,12 @@ Verification status:
 - Attribute-only matching remains the verified fallback.
 
 Do not run batch indexing or repeated live embedding requests until a future controlled test is approved.
+
+## 2026-12-20 Capstone Sign-Off Record
+
+- Production URL smoke-tested: https://capstone-flyrank-drab.vercel.app
+- Existing concept cards, structured attributes, product matching, Explore, Products, and `/health` passed production checks.
+- Fresh production History loaded but no completed test session was available; full save/reopen/delete/clear remains partial verification.
+- Credential values were not printed or committed; manual Vercel configuration and rotation remain required.
+- Full local validation remains 126 tests passed, lint passed, build passed, and component/overall coverage documented in `reports/`.
+- See `docs/capstone-submission/FINAL-READINESS-REPORT.md` for the complete status.
