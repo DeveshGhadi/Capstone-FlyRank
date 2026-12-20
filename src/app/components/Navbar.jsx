@@ -103,6 +103,7 @@ export default function Navbar() {
         <input
           type="checkbox"
           disabled
+          aria-label="Nice Mode disabled"
           className="toggle-checkbox cursor-not-allowed accent-purple-600"
         />
       </div>
@@ -113,6 +114,7 @@ export default function Navbar() {
         <input
           type="checkbox"
           disabled
+          aria-label="Nice Mode disabled"
           className="toggle-checkbox cursor-not-allowed accent-purple-600"
         />
       </div>

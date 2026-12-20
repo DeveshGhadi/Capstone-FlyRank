@@ -140,7 +140,7 @@ async function indexProducts() {
   }
 
   // 2. Report initial quota from OpenRouter API
-  const initialQuota = await fetchOpenRouterQuota();
+  const initialQuota = dryRun ? null : await fetchOpenRouterQuota();
   if (initialQuota?.dailyRequests) {
     console.log(`OpenRouter Daily Req: ${initialQuota.dailyRequests.remaining} remaining of ${initialQuota.dailyRequests.limit} (used: ${initialQuota.dailyRequests.used})`);
   } else if (initialQuota) {

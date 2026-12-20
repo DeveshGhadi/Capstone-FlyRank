@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, LoaderCircle, RefreshCw, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
 import ProductCard from "../components/ProductCard";
 import { getProductDisclosureText } from "../../lib/products/affiliate";
@@ -26,13 +27,18 @@ function ProductSkeleton() {
   );
 }
 
-export default function ProductsPage() {
+function ProductsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialCategory = searchParams.get("category") || "";
+  const initialStore = searchParams.get("store") || "";
+
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [stores, setStores] = useState([]);
 
-  const [category, setCategory] = useState("");
-  const [store, setStore] = useState("");
+  const [category, setCategory] = useState(initialCategory);
+  const [store, setStore] = useState(initialStore);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const [page, setPage] = useState(1);
@@ -46,16 +52,26 @@ export default function ProductsPage() {
 
   const activeFilterCount = (category ? 1 : 0) + (store ? 1 : 0);
 
+  function syncFilterUrl(nextCategory, nextStore) {
+    const params = new URLSearchParams();
+    if (nextCategory) params.set("category", nextCategory);
+    if (nextStore) params.set("store", nextStore);
+    const query = params.toString();
+    router.replace(query ? `/products?${query}` : "/products", { scroll: false });
+  }
+
   function handleFilterChange({ nextCategory = category, nextStore = store }) {
     setCategory(nextCategory);
     setStore(nextStore);
     setPage(1);
+    syncFilterUrl(nextCategory, nextStore);
   }
 
   function clearFilters() {
     setCategory("");
     setStore("");
     setPage(1);
+    syncFilterUrl("", "");
   }
 
   useEffect(() => {
@@ -155,11 +171,10 @@ export default function ProductsPage() {
           onClick={() => setIsFilterOpen((open) => !open)}
           aria-expanded={isFilterOpen}
           aria-controls="products-filter-panel"
-          className={`inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 cursor-pointer ${
-            isFilterOpen || activeFilterCount > 0
+          className={`inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 cursor-pointer ${isFilterOpen || activeFilterCount > 0
               ? "border-aura-accent bg-purple-50 text-aura-accent"
               : "border-aura-border bg-white text-gray-700 hover:bg-gray-50"
-          }`}
+            }`}
         >
           <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Filter</span>
@@ -322,4 +337,19 @@ export default function ProductsPage() {
       )}
     </div>
   );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-5xl px-4 py-10 text-sm text-aura-muted">Loading products...</div>}>
+      <ProductsPageFromUrl />
+    </Suspense>
+  );
+}
+
+function ProductsPageFromUrl() {
+  const searchParams = useSearchParams();
+  const category = searchParams.get("category") || "";
+  const store = searchParams.get("store") || "";
+  return <ProductsContent key={`${category}:${store}`} />;
 }

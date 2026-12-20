@@ -19,6 +19,11 @@ import {
   readStoredSession,
   SESSION_STORAGE_KEY,
 } from "../../../lib/products/sessionPersistence";
+import {
+  createVibeHistoryId,
+  getVibeHistorySession,
+  saveVibeHistorySession,
+} from "../../../lib/products/vibeHistory";
 
 /**
  * Picks the dataUrl from the first concept with a successfully generated image.
@@ -77,6 +82,10 @@ export default function Chat({
   const [isFinalizingVibe, setIsFinalizingVibe] = useState(false);
   const [vibeError, setVibeError] = useState(null);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [historySessionId, setHistorySessionId] = useState(() => {
+    if (typeof window === "undefined") return null;
+    return new URLSearchParams(window.location.search).get("session");
+  });
 
   // Lazy-read both products and selectedConceptId from the persisted session
   // on first render. Subsequent updates go through the effect below.
@@ -104,34 +113,54 @@ export default function Chat({
     setProductRecommendations(null);
   }, [isGeneratingConcept]);
 
-  // Restore session on mount
+  // Restore a reopened history snapshot or the current live session on mount.
   useEffect(() => {
     try {
-      const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
-      if (savedSession) {
-        const parsed = JSON.parse(savedSession);
-
-        if (Array.isArray(parsed.messages) && parsed.messages.length > 0) {
-          setMessages(parsed.messages);
+      if (historySessionId) {
+        const historySession = getVibeHistorySession(historySessionId);
+        if (historySession) {
+          if (Array.isArray(historySession.messages) && historySession.messages.length > 0) {
+            setMessages(historySession.messages);
+          }
+          if (historySession.vibe) {
+            setVibeResult(historySession.vibe);
+          }
+          if (historySession.attributes) {
+            restoreAttributes(historySession.attributes);
+          }
+          if (Array.isArray(historySession.concepts) && historySession.concepts.length > 0) {
+            restoreConcepts(historySession.concepts);
+          }
+          queueMicrotask(() => {
+            setProductRecommendations(historySession.products ?? null);
+            setSelectedConceptId(historySession.selectedConceptId ?? null);
+          });
         }
-        if (parsed.vibe) {
-          setVibeResult(parsed.vibe);
-        }
-        if (parsed.attributes) {
-          restoreAttributes(parsed.attributes);
-        }
-        if (Array.isArray(parsed.concepts) && parsed.concepts.length > 0) {
-          restoreConcepts(parsed.concepts);
-        }
-        // selectedConceptId is already restored by the lazy useState initializer
-        // (readStoredSession().selectedConceptId). No setState call needed here.
       } else {
-        // Fallback for backwards compatibility with previous persistence
-        const oldChat = localStorage.getItem("aurafit-vibe-chat");
-        if (oldChat) {
-          const parsed = JSON.parse(oldChat);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setMessages(parsed);
+        const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (savedSession) {
+          const parsed = JSON.parse(savedSession);
+
+          if (Array.isArray(parsed.messages) && parsed.messages.length > 0) {
+            setMessages(parsed.messages);
+          }
+          if (parsed.vibe) {
+            setVibeResult(parsed.vibe);
+          }
+          if (parsed.attributes) {
+            restoreAttributes(parsed.attributes);
+          }
+          if (Array.isArray(parsed.concepts) && parsed.concepts.length > 0) {
+            restoreConcepts(parsed.concepts);
+          }
+        } else {
+          // Fallback for backwards compatibility with previous persistence
+          const oldChat = localStorage.getItem("aurafit-vibe-chat");
+          if (oldChat) {
+            const parsed = JSON.parse(oldChat);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              setMessages(parsed);
+            }
           }
         }
       }
@@ -140,7 +169,7 @@ export default function Chat({
     } finally {
       setIsInitialized(true);
     }
-  }, [setMessages, setVibeResult, restoreAttributes, restoreConcepts]);
+  }, [historySessionId, setMessages, setVibeResult, restoreAttributes, restoreConcepts]);
 
   // Persist session whenever state changes
   useEffect(() => {
@@ -184,6 +213,22 @@ export default function Chat({
     }
   }, [messages, vibe, attributes, concepts, productRecommendations, selectedConceptId, isInitialized]);
 
+  // Persist completed vibe snapshots separately from the live workspace.
+  useEffect(() => {
+    if (!isInitialized || !isVibeReady || !vibe || !historySessionId) return;
+
+    saveVibeHistorySession({
+      id: historySessionId,
+      title: vibe.aesthetic || "Saved AuraFit vibe",
+      messages,
+      vibe,
+      attributes,
+      concepts,
+      products: compactProductRecommendations(productRecommendations),
+      selectedConceptId,
+    });
+  }, [messages, vibe, attributes, concepts, productRecommendations, selectedConceptId, isInitialized, isVibeReady, historySessionId]);
+
 
   async function prepareVibe() {
     if (isLoading || isFinalizingVibe || messages.length === 0) {
@@ -206,6 +251,21 @@ export default function Chat({
       }
 
       setVibeResult(payload.vibe);
+
+      const nextHistorySessionId = historySessionId || createVibeHistoryId();
+      if (!historySessionId) {
+        setHistorySessionId(nextHistorySessionId);
+      }
+      saveVibeHistorySession({
+        id: nextHistorySessionId,
+        title: payload.vibe.aesthetic || "Saved AuraFit vibe",
+        messages,
+        vibe: payload.vibe,
+        attributes: null,
+        concepts: [],
+        products: null,
+        selectedConceptId: null,
+      });
       clearConcepts();
       clearAttributes();
       setProductRecommendations(null);

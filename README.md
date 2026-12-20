@@ -132,7 +132,6 @@ This app is a small, route-based fashion discovery frontend centered on a persis
 - Screen flow:
   - Users arriving at /generate are sent to / immediately; no content or interaction is exposed on that route.
 
-
 ## External Catalog Sync
 
 The catalog sync script is idempotent (upserts by `(source, externalId)`) and safe to run manually or on a schedule:
@@ -150,3 +149,16 @@ npm run sync:products -- --source shopify --limit 20
 
 - **Staleness policy**: External products older than `CATALOG_STALE_DAYS` (default `7` days) are automatically excluded from `/api/match-products` and `/products`, and counted on `/health`.
 - **Embeddings**: After syncing new products, run `npm run index:product-embeddings -- --dry-run` to preview pending image embeddings before indexing.
+
+## Operations Documentation
+
+- Deployment checklist: [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md)
+- Environment, secrets, monitoring, rollback, backup, and embedding status: [OPERATIONS.md](OPERATIONS.md)
+- Live production URL: https://capstone-flyrank-drab.vercel.app
+
+## Task 5 Verified Build State
+
+- `npm run build` completed successfully on 2026-12-20.
+- The production route set compiled, including `/`, `/explore`, `/products`, `/history`, and `/health`.
+- The 2026-12-19 controlled embedding test received HTTP 503 with content-safety screening unavailable and persisted no embedding.
+- Real-data hybrid ranking is **not verified**; the app retains attribute-only fallback.
