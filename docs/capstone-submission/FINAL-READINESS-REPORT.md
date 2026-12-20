@@ -57,7 +57,7 @@ AuraFit converts a user's aesthetic description into structured visual attribute
 
 - Repository: GitHub `DeveshGhadi/Capstone-FlyRank`
 - Branch: `main`
-- Final capstone commit: `5155d2d`
+- Final capstone commit: `d4dc311`
 - Remote synchronization: `main...origin/main` clean before documentation changes
 - Deployment URL: https://capstone-flyrank-drab.vercel.app
 - Deployment ID and rollback target: not independently available; no rollback was claimed.
